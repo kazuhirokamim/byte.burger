@@ -1,136 +1,60 @@
-# 🍔 byte.burger — Deploy de Sabor, Commit de Fidelidade
+# byte.burger — E-Commerce, Custom Design System & Kitchen Operations SPA
 
-[![React](https://img.shields.io/badge/React-18.3-blue.svg?logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-5.4-646CFF.svg?logo=vite&logoColor=white)](https://vitejs.dev)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC.svg?logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
-[![Vitest](https://img.shields.io/badge/Vitest-2.1-FCC72B.svg?logo=vitest&logoColor=black)](https://vitest.dev)
-[![Architecture: Local--First](https://img.shields.io/badge/Architecture-Local--First_PWA-green.svg)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Status: Showcase](https://img.shields.io/badge/Status-Audited_&_Certified-orange.svg)]()
+> **Full-featured gastronomic e-commerce and delivery platform built with React 18, TypeScript, and Tailwind CSS — featuring RPG-gamified XP loyalty, burger customization, Kitchen Display System (KDS), and Courier tracking.**
 
-> **A plataforma de e-commerce e fidelidade temática criada por quem entende de código.**  
-> O `byte.burger` combina a experiência transacional de delivery gastronômico com mecânicas de progressão de RPG, transformando cada pedido em pontos de experiência (XP) que elevam a carreira do cliente de *Estagiário* a *Arquiteto de Sistemas*. Construído com foco em performance pura a 60 FPS, microinterações táteis, acessibilidade (WCAG 2.1 AA) e persistência offline Local-First.
+![React 18](https://img.shields.io/badge/React-18.3-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=flat-square&logo=tailwindcss&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-62%2F62_Vitest-22C55E?style=flat-square)
 
 ---
 
-## ⚡ Quickstart em 3 Passos
+## The Problem & Scope
 
-```bash
-# 1. Clonar o repositório
-git clone https://github.com/kazuhirokamim/byte.burger.git
-cd byte.burger
-
-# 2. Instalar dependências
-npm install
-
-# 3. Iniciar o servidor de desenvolvimento
-npm run dev
-```
-
-Acesse em seu navegador em `http://localhost:5173`.
+Most frontend e-commerce demos stop at a static product grid. **byte.burger** models the full operational loop of a food delivery storefront inside a cohesive, 60 FPS local-first React + TypeScript architecture:
+- **Customer Storefront:** Dynamic category filtering, real-time search, deep burger customization modal, reactive cart, checkout simulation, and RPG XP progression.
+- **Operations Surfaces:** Kitchen Display System (KDS) ticket queue with grill customization notes and Courier dispatch flow.
 
 ---
 
-## 🧪 Suíte de Testes Automatizada
-
-O projeto conta com suíte de testes unitários e de integração via **Vitest** + **Testing Library**, cobrindo regras de negócio, persistência de carrinho e cálculo de gamificação (happy path, casos de borda e tratamento de erros):
-
-```bash
-# Executar todos os testes
-npm test
-
-# Executar testes em modo watch
-npm run test:watch
-
-# Checar tipos estritos do TypeScript
-npm run typecheck
-
-# Gerar build de produção otimizado
-npm run build
-```
-
----
-
-## 🏛️ Visão Geral da Arquitetura
+## System Architecture & Data Flow
 
 ```mermaid
-graph TD
-    Client["Navegador / Dispositivo (Mobile / Desktop)"] --> SPA["Single Page Application (Vite + React 18)"]
-    
-    subgraph Core_Frontend ["Camada de Apresentação & Estado Reativo"]
-        Router["Router por Estado Interno (App.tsx)"]
-        CartStore["CartProvider & useCart (Store Local-First)"]
-        UserStore["UserProvider & useUser (Gamificação & XP Store)"]
-        
-        Pages["Telas Principais"]
-        Pages --> Home["Home.tsx (Hero, Status RPG, Vitrine)"]
-        Pages --> Menu["Menu.tsx (Filtro, Busca, Modal Customizado)"]
-        Pages --> Loyalty["Loyalty.tsx (Dashboard RPG, Missões, Resgate)"]
-        
-        Components["Componentes Reutilizáveis"]
-        Components --> CartDrawer["CartDrawer.tsx (Checkout & Régua de Frete)"]
-        Components --> ToastHost["ToastHost.tsx (Feedback Tátil & A11y)"]
-        Components --> XPBar["XPBar.tsx (Progresso Dinâmico)"]
-    end
-
-    subgraph Storage ["Persistência Local-First (Offline-Ready)"]
-        LS["window.localStorage (Sincronização Atômica)"]
-    end
-    
-    SPA --> Router
-    Router --> Pages
-    Pages --> CartStore
-    Pages --> UserStore
-    CartStore --> LS
-    UserStore --> LS
-    CartStore --> Components
-    UserStore --> Components
+flowchart LR
+    Customer["Storefront SPA<br/>Menu · Customization Modal · Cart"] --> Store["Typed React Context Stores<br/>Cart · Orders · User XP (Local-First)"]
+    Store --> KDS["Kitchen Display System (KDS)<br/>Prep Queue & Status Transitions"]
+    KDS --> Courier["Courier Dispatch View<br/>Delivery Lifecycle & Financial Close"]
 ```
 
 ---
 
-## 🚀 Funcionalidades Principais
+## Key Engineering Decisions & Trade-offs
 
-- **🍔 Cardápio Dinâmico e Customizável**: Filtros por categoria em chips táteis, busca instantânea e modal de customização de ponto da carne e adicionais com cálculo reativo de preço e XP.
-- **🛒 Carrinho Deslizante com Régua de Frete**: Indicador visual dinâmico para frete grátis, incremento/decremento atômico de itens e checkout simulado com geração de histórico.
-- **🎮 Gamificação RPG Completa**:
-  - 5 Níveis de Carreira: *Estagiário* → *Dev Júnior* → *Dev Pleno* → *Dev Sênior* → *Arquiteto*.
-  - Missões Diárias e Semanais que concedem XP e moedas de fidelidade.
-  - Catálogo de Resgate de Recompensas por degraus de raridade (Comum, Raro, Épico e Secreto).
-- **💾 Local-First & Zero Backend Inicial**: Todos os dados de pedidos, XP e missões são persistidos com segurança no `localStorage` do dispositivo.
-- **♿ Acessibilidade WCAG 2.1 AA**: Fechamento de modais via tecla `Escape`, leitores de tela com `role="dialog"` / `aria-modal="true"` e feedback sonoro/visual via `role="status"`.
+Architecture Decision Record: [`docs/adr/ADR-004-pwa-local-first-engine.md`](docs/adr/ADR-004-pwa-local-first-engine.md)
+
+- **Typed Context + Local-First Persistence over Heavy Global State Libraries:** Chose modular domain Context stores (`Cart`, `User`, `Orders`) with strict TypeScript contracts over Redux boilerplate to keep bundle overhead minimal and state transitions easy to unit test. *Trade-off:* Requires disciplined provider boundaries to avoid unnecessary re-renders.
+- **Custom Token-Driven Design System:** Built reusable UI primitives with Tailwind CSS targeting smooth 60 FPS micro-interactions and responsive mobile/desktop ergonomics.
+- **Component + Store TDD:** Uses `Vitest` + `@testing-library/react` across 12 test suites verifying happy paths, edge cases (empty filters, invalid quantities), and controlled error boundaries.
 
 ---
 
-## 📁 Estrutura de Diretórios
+## Quality & Testing
 
-```
-byte.burger/
-├── docs/                           # Planos SDD 2.0 e Decisões de Arquitetura (MADR)
-│   ├── adr/                        # ADR-001 a ADR-004 (Local-First Engine)
-│   └── plans/                      # PLAN-01-pwa-local-first.md
-├── documentation/                  # Acervo Técnico e Laudos Forenses
-│   ├── academico/                  # Artigo IEEE/SBC, Dossiê 90/10 e Blueprint de Frontend
-│   ├── auditorias/                 # Laudo Pericial Forense Completo
-│   └── showcase/                   # Vitrine GitHub e Post de Liderança LinkedIn
-├── src/
-│   ├── components/                 # Componentes de UI (Navbar, CartDrawer, ToastHost, etc.)
-│   ├── data/                       # Catálogo de produtos, níveis e missões (+ testes)
-│   ├── lib/                        # Utilitários de formatação de moeda e XP (+ testes)
-│   ├── pages/                      # Views (Home, Menu, Loyalty)
-│   ├── store/                      # Stores reativas com persistência (cart, user + testes)
-│   ├── types/                      # Tipagem estrita TypeScript
-│   ├── App.tsx                     # Roteamento e orquestração do layout
-│   ├── index.css                   # Tokens de design system, glassmorphism e animações
-│   └── main.tsx                    # Entrypoint da aplicação React
-├── tailwind.config.js              # Paletas ink/ember/flame e keyframes de movimento
-├── tsconfig.app.json               # Configurações do compilador TypeScript com Vitest
-└── vite.config.ts                  # Bundler Vite e runner de testes Vitest
+- **62/62 tests passing across 12 test suites** (`npm test -- --run`), plus strict TypeScript typechecking (`npm run typecheck`) and ESLint (`npm run lint`).
+
+---
+
+## Quickstart (3 Commands)
+
+```bash
+git clone https://github.com/kazuhirokamim/byte.burger.git
+cd byte.burger
+npm install && npm test -- --run && npm run dev
 ```
 
 ---
 
-## 📜 Licença
+## Author
 
-Distribuído sob a licença **MIT**. Consulte `LICENSE` para mais informações.
+**Philip Kazuhiro Kamimura** — Full Stack Software Engineer  
+[Portfolio](https://portfoliokazuhiro.netlify.app/) · [LinkedIn](https://www.linkedin.com/in/philip-kazuhiro-k-023225333/) · [GitHub](https://github.com/kazuhirokamim)
